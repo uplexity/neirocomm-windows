@@ -1,0 +1,211 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Width="684" Language="ru-RU" TextElement.FontSize="14"
+      TextElement.Foreground="{DynamicResource Text}" TextOptions.TextFormattingMode="Ideal"
+      TextOptions.TextRenderingMode="Grayscale" UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Grid.Resources>
+        <!-- The same 44px targets, keyboard outline and radii as the platform. -->
+        <Style TargetType="Button">
+            <Setter Property="MinHeight" Value="45"/>
+            <Setter Property="MinWidth" Value="44"/>
+            <Setter Property="Padding" Value="14,9"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+            <Setter Property="Background" Value="{DynamicResource Surface}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+            <Setter Property="FontFamily" Value="{DynamicResource BodyFont}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border Name="Focus" CornerRadius="18" Margin="-4"
+                                    BorderBrush="{DynamicResource FocusStroke}" BorderThickness="2" Opacity="0"/>
+                            <Border Name="Chrome" CornerRadius="14" BorderThickness="1" Padding="{TemplateBinding Padding}"
+                                    Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}">
+                                <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Focus" Property="Opacity" Value="1"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Hover}"/>
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource HoverBorder}"/>
+                            </Trigger>
+                            <Trigger Property="Tag" Value="Icon">
+                                <Setter TargetName="Chrome" Property="CornerRadius" Value="8"/>
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="Transparent"/>
+                                <Setter TargetName="Focus" Property="CornerRadius" Value="12"/>
+                            </Trigger>
+                            <Trigger Property="Tag" Value="Primary">
+                                <Setter TargetName="Chrome" Property="BorderThickness" Value="0"/>
+                                <Setter TargetName="Chrome" Property="Padding" Value="15,10"/>
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="Tag" Value="Primary"/>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource AccentHover}"/>
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource AccentHover}"/>
+                            </MultiTrigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Chrome" Property="Opacity" Value=".76"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Chrome" Property="Opacity" Value=".5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="Button" x:Key="HeaderButton" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="MinHeight" Value="44"/>
+            <Setter Property="Tag" Value="Icon"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+        </Style>
+        <Style TargetType="Path">
+            <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+            <Setter Property="StrokeLineJoin" Value="Round"/>
+            <Setter Property="StrokeStartLineCap" Value="Round"/>
+            <Setter Property="StrokeEndLineCap" Value="Round"/>
+            <Setter Property="StrokeThickness" Value="1.75"/>
+            <Setter Property="SnapsToDevicePixels" Value="False"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+            <Setter Property="FontFamily" Value="{DynamicResource BodyFont}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" MinHeight="44" Background="Transparent">
+                            <Grid VerticalAlignment="Center">
+                                <Border Name="Focus" CornerRadius="12" Margin="-4" BorderThickness="2"
+                                        BorderBrush="{DynamicResource FocusStroke}" Opacity="0"/>
+                                <Border Name="Track" Width="38" Height="24" CornerRadius="8" Padding="3"
+                                        Background="{DynamicResource SwitchOff}">
+                                    <Border Name="Thumb" HorizontalAlignment="Left" Width="18" Height="18"
+                                            Background="White" CornerRadius="5">
+                                    </Border>
+                                </Border>
+                            </Grid>
+                            <ContentPresenter VerticalAlignment="Center" Margin="10,0,0,0"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource Accent}"/>
+                                <Setter TargetName="Thumb" Property="Background" Value="{DynamicResource OnAccent}"/>
+                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Focus" Property="Opacity" Value="1"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Track" Property="Opacity" Value=".82"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Grid.Resources>
+    <Border Name="Shadow" Margin="22" Background="{DynamicResource Surface}" CornerRadius="24">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="20" ShadowDepth="3" Direction="270" Color="Black" Opacity=".14"/>
+        </Border.Effect>
+    </Border>
+    <Border Name="Surface" Margin="22" Padding="28" BorderThickness="1" CornerRadius="24"
+            BorderBrush="{DynamicResource Line}" Background="{DynamicResource Surface}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="44"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid Name="Bar" Background="Transparent">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center"
+                            AutomationProperties.Name="neirocomm">
+                    <Rectangle Width="36" Height="36" Fill="{DynamicResource Logo}" RenderOptions.BitmapScalingMode="HighQuality">
+                        <Rectangle.OpacityMask>
+                            <ImageBrush ImageSource="pack://application:,,,/assets/logo-black.png" Stretch="Uniform"/>
+                        </Rectangle.OpacityMask>
+                    </Rectangle>
+                    <Path Name="Wordmark" Margin="12,0,0,0" VerticalAlignment="Center" Width="128" Height="24"
+                          Stroke="{x:Null}" StrokeThickness="0" Fill="{DynamicResource Text}"/>
+                </StackPanel>
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                    <Button Name="Minimize" Style="{StaticResource HeaderButton}" TabIndex="3"
+                            ToolTip="Свернуть" AutomationProperties.Name="Свернуть">
+                        <Path Width="18" Height="18" Data="M3 9 H15"/>
+                    </Button>
+                    <Button Name="Close" Style="{StaticResource HeaderButton}" TabIndex="4"
+                            ToolTip="Закрыть" AutomationProperties.Name="Закрыть">
+                        <Path Width="18" Height="18" Data="M3 3 L15 15 M15 3 L3 15"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+            <TextBlock Grid.Row="1" Name="Heading" Margin="0,24,0,0" LineHeight="36" LineStackingStrategy="BlockLineHeight"
+                       FontFamily="{DynamicResource HeadingFont}" FontSize="22" TextWrapping="Wrap"/>
+            <TextBlock Grid.Row="2" Name="Description" Margin="0,8,0,0" TextWrapping="Wrap" MinHeight="50"
+                       FontFamily="{DynamicResource BodyFont}" LineHeight="25" LineStackingStrategy="BlockLineHeight"
+                       Foreground="{DynamicResource Muted}"/>
+            <Grid Name="Details" Grid.Row="3" Margin="0,18,0,0" MinHeight="56">
+                <CheckBox Name="Startup" TabIndex="0" HorizontalAlignment="Left" VerticalAlignment="Center"
+                          Content="Запускать при входе в Windows"/>
+                <Grid Name="Pair" Visibility="Collapsed">
+                    <Border CornerRadius="14" Background="{DynamicResource Side}" HorizontalAlignment="Left"
+                            Padding="16,0" MinWidth="175">
+                        <TextBlock Name="Code" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="20"
+                                   FontFamily="{DynamicResource HeadingFont}"/>
+                    </Border>
+                    <TextBlock Name="Timer" HorizontalAlignment="Right" VerticalAlignment="Center"
+                               Foreground="{DynamicResource Muted}" FontFamily="{DynamicResource BodyFont}" FontSize="13"/>
+                </Grid>
+                <Grid Name="Download" Visibility="Collapsed" VerticalAlignment="Center">
+                    <TextBlock Name="Size" FontFamily="{DynamicResource BodyFont}" Foreground="{DynamicResource Muted}"/>
+                    <TextBlock Name="Percent" FontFamily="{DynamicResource HeadingFont}" HorizontalAlignment="Right"/>
+                    <ProgressBar Name="Progress" Margin="0,32,0,0" Height="8" Minimum="0" Maximum="100"
+                                 AutomationProperties.Name="Загрузка приложения">
+                        <ProgressBar.Template>
+                            <ControlTemplate TargetType="ProgressBar">
+                                <Border Name="PART_Track" Background="{DynamicResource Tint}" CornerRadius="4">
+                                    <Border Name="PART_Indicator" HorizontalAlignment="Left" Background="{DynamicResource Accent}" CornerRadius="4"/>
+                                </Border>
+                            </ControlTemplate>
+                        </ProgressBar.Template>
+                    </ProgressBar>
+                </Grid>
+                <StackPanel Name="Working" Visibility="Collapsed" Orientation="Horizontal"
+                            HorizontalAlignment="Left" VerticalAlignment="Center">
+                    <Grid Name="Spinner" Width="20" Height="20" Margin="0,0,12,0" RenderTransformOrigin=".5,.5">
+                        <Grid.RenderTransform><RotateTransform Angle="0"/></Grid.RenderTransform>
+                        <Ellipse Stroke="{DynamicResource Tint}" StrokeThickness="2.5" Margin="1.5"/>
+                        <Path Data="M10 1.5 A8.5 8.5 0 0 1 18.5 10" Stroke="{DynamicResource Text}" StrokeThickness="2.5"/>
+                    </Grid>
+                    <TextBlock Name="Activity" VerticalAlignment="Center" FontFamily="{DynamicResource BodyFont}"/>
+                </StackPanel>
+            </Grid>
+            <StackPanel Name="Actions" Grid.Row="4" Margin="0,24,0,0" HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button Name="Cancel" TabIndex="2" Content="Отмена"/>
+                <Button Name="Primary" Tag="Primary" TabIndex="1" Margin="10,0,0,0" IsDefault="True"
+                        Background="{DynamicResource Accent}" BorderBrush="{DynamicResource Accent}" Foreground="{DynamicResource OnAccent}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Name="ActionIcon" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" StrokeThickness="1.6"/>
+                        <TextBlock Name="ActionText" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Grid>

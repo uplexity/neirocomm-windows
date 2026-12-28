@@ -1,0 +1,7 @@
+config.local.json
+_neirocomm_build.*
+release/
+*.spec
+*.exe
+.venv/
+__pycache__/

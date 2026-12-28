@@ -1,0 +1,8 @@
+* text=auto eol=lf
+# Keep the published archive members and signed version metadata byte-for-byte.
+client/** -text
+version/** -text
+*.zip binary
+*.ttf binary
+*.png binary
+*.ico binary

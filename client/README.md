@@ -1,6 +1,6 @@
-# neirocomm для Windows x64 · 0.5.4 beta
+# neirocomm для Windows x64 · 0.5.5 beta
 
-[Полная версия для Windows](https://github.com/uplexity/neirocomm-windows/releases/download/v0.5.4/neirocomm.exe) · [Файлы выпуска](https://github.com/uplexity/neirocomm-windows/releases/tag/v0.5.4)
+[Полная версия для Windows](https://github.com/uplexity/neirocomm-windows/releases/download/v0.5.5/neirocomm.exe) · [Файлы выпуска](https://github.com/uplexity/neirocomm-windows/releases/tag/v0.5.5)
 
 В разделе «Настройки → Резервные аккаунты» для облачного аккаунта нажмите «Открыть веб-версию». В браузере выберите тот же аккаунт и нажмите «Добавить резерв». Для аккаунта на этом ПК резерв добавляется в самом приложении.
 

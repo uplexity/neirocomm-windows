@@ -1,6 +1,6 @@
 # neirocomm для Windows
 
-**0.5.4 beta** · Windows 10 и 11 x64 · [Скачать полную версию (45,7 МБ)](https://github.com/uplexity/neirocomm-windows/releases/download/v0.5.4/neirocomm.exe) · [Файлы выпуска](https://github.com/uplexity/neirocomm-windows/releases/tag/v0.5.4) · [Проверить исходники](docs/VERIFY.md)
+**0.5.5 beta** · Windows 10 и 11 x64 · [Скачать полную версию (45,7 МБ)](https://github.com/uplexity/neirocomm-windows/releases/download/v0.5.5/neirocomm.exe) · [Файлы выпуска](https://github.com/uplexity/neirocomm-windows/releases/tag/v0.5.5) · [Проверить исходники](docs/VERIFY.md)
 
 neirocomm помогает готовить и публиковать комментарии в Telegram. Приложение для Windows позволяет подключить Telegram, Codex и Claude Code на своём компьютере и управлять работой через [веб-кабинет](https://app.neirocomm.ru/).
 
@@ -14,7 +14,7 @@ neirocomm помогает готовить и публиковать комме
 
 ## Установка
 
-1. Скачайте [neirocomm.exe](https://github.com/uplexity/neirocomm-windows/releases/download/v0.5.4/neirocomm.exe). Сверьте [SHA-256](version/SHA256SUMS.txt) до запуска. В версии 0.5.4 нет подписи издателя Windows. Не отключайте защиту системы.
+1. Скачайте [neirocomm.exe](https://github.com/uplexity/neirocomm-windows/releases/download/v0.5.5/neirocomm.exe). Сверьте [SHA-256](version/SHA256SUMS.txt) до запуска. В версии 0.5.5 нет подписи издателя Windows. Не отключайте защиту системы.
 2. Запустите neirocomm.exe и нажмите «Установить». Сверьте код в окне с кодом в кабинете и подтвердите установку. Сервер neirocomm проверит подписку. Встроенный установщик сверит файл с подписанным описанием версии и установит его без повторной загрузки, если версия актуальна.
 3. Откройте neirocomm через ярлык. Войдите в профиль и выберите аккаунт. Для локального режима подключите Telegram на этом ПК. В разделе **Подключения** можно проверить место хранения сессий и выбрать ИИ.
 
@@ -22,9 +22,13 @@ neirocomm помогает готовить и публиковать комме
 
 ## Обновления с GitHub
 
-В [файлах выпуска](https://github.com/uplexity/neirocomm-windows/releases/tag/v0.5.4) есть также небольшой установщик neirocommSetup.exe. Он загружает тот же neirocomm.exe из GitHub Releases.
+В [файлах выпуска](https://github.com/uplexity/neirocomm-windows/releases/tag/v0.5.5) есть также небольшой установщик neirocommSetup.exe. Он загружает тот же neirocomm.exe из GitHub Releases.
 
 При запуске и каждые шесть часов загрузчик запрашивает у neirocomm разрешение и подписанное описание версии. Он скачивает новый файл с GitHub, проверяет размер и SHA-256, затем выполняет автономный тест. Обновление применяется при следующем запуске через ярлык. Ключ установки на GitHub не передаётся. Для версий до 0.5.3 переходное обновление поступает через сервер neirocomm.
+
+## Проверка перед запуском
+
+Если Telegram ограничил отправку комментариев, при нажатии «Запустить» платформа проверит статус аккаунта через официальный @SpamBot. Пока ограничение действует или ответ не получен, генерация и отправка остаются на паузе. После подтверждения снятия ограничения запуск продолжится.
 
 ## Резервные аккаунты
 
@@ -53,7 +57,7 @@ neirocomm помогает готовить и публиковать комме
 | Тесты на подставных данных | [test_client.py](client/test_client.py), [test_host.py](client/test_host.py), [test_window.py](client/test_window.py) |
 | Установщик, проверка обновлений и окно Windows | [installer](client/installer/), [window](client/window/), [описание версии](version/release.txt) |
 
-Каталог [client](client/) содержит те же 79 файлов, что и [архив исходников 0.5.4](https://github.com/uplexity/neirocomm-windows/releases/download/v0.5.4/source.zip). В их числе код клиента на Python и C#, собранный веб-интерфейс [ui.zip](client/ui.zip) и лицензии компонентов. Серверная часть и исходный проект веб-кабинета в этот репозиторий не входят.
+Каталог [client](client/) содержит те же 79 файлов, что и [архив исходников 0.5.5](https://github.com/uplexity/neirocomm-windows/releases/download/v0.5.5/source.zip). В их числе код клиента на Python и C#, собранный веб-интерфейс [ui.zip](client/ui.zip) и лицензии компонентов. Серверная часть и исходный проект веб-кабинета в этот репозиторий не входят.
 
 Все 42 теста клиента прошли. Две сборки полной программы в одном окружении, включая сборку из архива исходников, совпали побайтно. Для сборки не нужны регистрационные данные Telegram.
 

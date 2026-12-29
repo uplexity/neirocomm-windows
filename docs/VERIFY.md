@@ -1,4 +1,4 @@
-# Проверка Windows-клиента 0.5.4
+# Проверка Windows-клиента 0.5.5
 
 Версия для Windows 10 и 11 x64. Команды ниже выполняются в PowerShell из корня репозитория. Для проверки достаточно Python 3.12. Сборка программы и тесты хранилища требуют Windows. Можно сначала ознакомиться с кодом без запуска.
 
@@ -12,9 +12,9 @@ Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $downloads 'neirocomm.exe
 Get-Content -LiteralPath .\version\SHA256SUMS.txt
 ```
 
-Сравните полученную строку SHA-256 со строкой для `neirocomm.exe`. Для дополнительной сверки доступны [контрольные суммы на сайте neirocomm](https://app.neirocomm.ru/assets/windows/0.5.4/SHA256SUMS.txt) и [архив исходников 0.5.4](https://app.neirocomm.ru/assets/windows/0.5.4/source.zip). Сетевой установщик скачивает текущую версию с GitHub. После обновления приложения возьмите контрольные суммы именно установленной версии.
+Сравните полученную строку SHA-256 со строкой для `neirocomm.exe`. Для дополнительной сверки доступны [контрольные суммы на сайте neirocomm](https://app.neirocomm.ru/assets/windows/0.5.5/SHA256SUMS.txt) и [архив исходников 0.5.5](https://app.neirocomm.ru/assets/windows/0.5.5/source.zip). Сетевой установщик скачивает текущую версию с GitHub. После обновления приложения возьмите контрольные суммы именно установленной версии.
 
-Установщик и приложение 0.5.4 выпускаются без подписи издателя Windows Authenticode. При несовпадении хеша откажитесь от запуска. Не отключайте средства защиты Windows.
+Установщик и приложение 0.5.5 выпускаются без подписи издателя Windows Authenticode. При несовпадении хеша откажитесь от запуска. Не отключайте средства защиты Windows.
 
 ## 2. Сравнить код с архивом
 
@@ -27,10 +27,10 @@ py -3.12 -I .\tools\verify.py --source (Join-Path $downloads 'source.zip') --app
 
 [Скрипт проверки](../tools/verify.py) использует стандартную библиотеку Python. Он читает локальные файлы, проверяет 79 контрольных сумм из [client.sha256](../version/client.sha256) и при наличии `--source` сравнивает каждый файл архива с каталогом [client](../client/). Файлы, добавленные локально вне списка, в проверку не входят. Для сборки берите чистую копию репозитория.
 
-Установленное приложение можно проверить отдельно, если у вас версия 0.5.4.
+Установленное приложение можно проверить отдельно, если у вас версия 0.5.5.
 
 ```powershell
-$app = Join-Path $env:LOCALAPPDATA 'neirocomm\app\versions\0.5.4\neirocomm.exe'
+$app = Join-Path $env:LOCALAPPDATA 'neirocomm\app\versions\0.5.5\neirocomm.exe'
 py -3.12 -I .\tools\verify.py --app $app
 ```
 
@@ -70,7 +70,7 @@ Get-FileHash .\release\neirocommSetup.exe -Algorithm SHA256
 & $python -I ..\tools\verify.py --installer .\release\neirocommSetup.exe
 ```
 
-При проверке версии 0.5.4 установщик, собранный из этого набора файлов на машине выпуска, побайтно совпал с опубликованным. Отдельную подпись [описания версии приложения](../version/release.txt) проверяет [код установщика](../client/installer/Release.cs) с помощью [открытого ключа](../client/installer/trust.xml). Внутренняя подпись обновлений и Authenticode выполняют разные задачи.
+При проверке версии 0.5.5 установщик, собранный из этого набора файлов на машине выпуска, побайтно совпал с опубликованным. Отдельную подпись [описания версии приложения](../version/release.txt) проверяет [код установщика](../client/installer/Release.cs) с помощью [открытого ключа](../client/installer/trust.xml). Внутренняя подпись обновлений и Authenticode выполняют разные задачи.
 
 ## 5. Пересобрать полный EXE
 

@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import sys
 
-VERSION = "0.5.3"
+VERSION = "0.5.4"
 LOCAL = Path(__file__).resolve().with_name("config.local.json")
 
 

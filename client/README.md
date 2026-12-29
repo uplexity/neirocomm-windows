@@ -1,6 +1,8 @@
-# neirocomm для Windows x64 · 0.5.3 beta
+# neirocomm для Windows x64 · 0.5.4 beta
 
-[Полная версия для Windows](https://github.com/uplexity/neirocomm-windows/releases/download/v0.5.3/neirocomm.exe) · [Файлы выпуска](https://github.com/uplexity/neirocomm-windows/releases/tag/v0.5.3)
+[Полная версия для Windows](https://github.com/uplexity/neirocomm-windows/releases/download/v0.5.4/neirocomm.exe) · [Файлы выпуска](https://github.com/uplexity/neirocomm-windows/releases/tag/v0.5.4)
+
+В разделе «Настройки → Резервные аккаунты» для облачного аккаунта нажмите «Открыть веб-версию». В браузере выберите тот же аккаунт и нажмите «Добавить резерв». Для аккаунта на этом ПК резерв добавляется в самом приложении.
 
 При запуске из папки загрузок neirocomm.exe открывает встроенный установщик. После подтверждения в кабинете он сверяет файл с подписанным описанием версии и устанавливает его без повторной загрузки. Если с момента скачивания вышла новая версия, установщик получит её из GitHub Releases. Там же доступен небольшой сетевой установщик neirocommSetup.exe.
 

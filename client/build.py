@@ -7,19 +7,14 @@ import subprocess
 import hashlib
 import ssl
 import tempfile
-from app_config import LOCAL, read_config
 
 root = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
 parser.add_argument("output", type=Path, nargs="?", default=root/"release")
-parser.add_argument("--credentials-stdin", action="store_true",
-                    help="Read private JSON from a trusted release process instead of config.local.json")
+parser.add_argument("--personal", action="store_true",
+                    help="Use the developer's config.local.json next to the EXE. Never embed it.")
 args = parser.parse_args()
 out = args.output.resolve()
-try:
-    api_id, api_hash = read_config(sys.stdin.buffer.read(2049) if args.credentials_stdin else LOCAL.read_bytes())
-except (ValueError, OSError):
-    sys.exit("Missing or invalid Telegram registration. See config.example.json and README.md.")
 if (root / "_neirocomm_build.py").exists() or (root / "_neirocomm_build.pyc").exists():
     sys.exit("Unexpected registration module in source directory")
 env = dict(os.environ, PYTHONHASHSEED="0",SOURCE_DATE_EPOCH="1798156800",
@@ -41,7 +36,7 @@ with tempfile.TemporaryDirectory(prefix="neirocomm-build-") as tmp:
     launcher = private/"installer"/"neirocommSetup.exe"
     launcher_hash = hashlib.sha256(launcher.read_bytes()).hexdigest()
     (private/"_neirocomm_build.py").write_text(
-        f"APP_ID = {api_id!r}\nAPP_HASH = {api_hash!r}\nLAUNCHER_SHA256 = {launcher_hash!r}\n",encoding="ascii")
+        f"PERSONAL = {args.personal!r}\nLAUNCHER_SHA256 = {launcher_hash!r}\n",encoding="ascii")
     # Some Python distributions load extra trust policy next to ssl.py.
     # Preserve this policy when freezing. Stock CPython needs no extra file.
     trust = Path(ssl.__file__).with_name("codex-rejected-cas.pem")
@@ -54,9 +49,9 @@ with tempfile.TemporaryDirectory(prefix="neirocomm-build-") as tmp:
         "--add-data",str(private/"window")+os.pathsep+"window",
         "--add-data",str(root/"ui.zip")+os.pathsep+".", *policy,
         "--name","neirocomm","--exclude-module","tkinter","main.py")
-    # Only promote the executable if the frozen process sees the exact build input.
+    # Neither public nor developer builds contain registration or login data.
     binary = private/"dist/neirocomm.exe"
-    env["NEIRO_TEST_REGISTRATION"] = hashlib.sha256(f"{api_id}:{api_hash}".encode()).hexdigest()
+    env["NEIRO_TEST_PERSONAL"] = str(args.personal)
     run(binary,"--self-test")
     out.mkdir(parents=True,exist_ok=True)
     exe = out/"neirocomm.exe"

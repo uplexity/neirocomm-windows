@@ -135,7 +135,7 @@ namespace Neirocomm {
         internal void Download(string version, long bytes, int percent) {
             if (Part<Grid>("Download").Visibility != Visibility.Visible)
                 Show("Загрузка приложения",
-                     "Скачиваем neirocomm " + version + ". После проверки файлов приложение откроется автоматически.",
+                       "Скачиваем neirocomm " + version + " с GitHub. После проверки файлов приложение откроется автоматически.",
                      "Download",null);
             var culture=CultureInfo.GetCultureInfo("ru-RU");
             Part<TextBlock>("Size").Text=String.Format(culture,"{0:N1} из {1:N1} МБ",bytes*percent/1000000.0/100,bytes/1000000.0);

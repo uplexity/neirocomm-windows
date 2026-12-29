@@ -11,7 +11,7 @@ from PySide6.QtCore import QObject, Signal, QLockFile, QTimer
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (QApplication, QFileDialog, QMessageBox, QSystemTrayIcon, QMenu)
 
-from app_config import registration
+from app_config import VERSION
 from startup import TRAY, WINDOW
 from launcher_update import BUNDLED, bundled_hash, digest, upgrade_installed
 from host import Host
@@ -115,8 +115,25 @@ def launch_mode(args):
     return args[0] if len(args) == 1 and args[0] in (TRAY, WINDOW) else None
 
 
+def install_download():
+    # A full EXE opened in Downloads uses its bundled verifier. The verifier
+    # only imports a file matching the authorized, signed release descriptor.
+    from _neirocomm_build import PERSONAL
+    installed = Path(os.environ["LOCALAPPDATA"]) / "neirocomm" / "app" / "versions" / VERSION / "neirocomm.exe"
+    if PERSONAL or Path(sys.executable) == installed:
+        return None
+    if digest(BUNDLED) != bundled_hash():
+        return 11
+    return subprocess.run([str(BUNDLED), "--package", sys.executable], cwd=BUNDLED.parent,
+                          env={**os.environ, "PYINSTALLER_RESET_ENVIRONMENT":"1"}).returncode
+
+
 def main():
     testing = "--self-test" in sys.argv
+    if getattr(sys, "frozen", False) and not testing:
+        result = install_download()
+        if result is not None:
+            return result
     if testing:
         os.environ["QT_QPA_PLATFORM"] = "offscreen"
     app = QApplication([sys.argv[0]])
@@ -129,13 +146,10 @@ def main():
                 return 10
             if not BUNDLED.is_file() or digest(BUNDLED) != bundled_hash():
                 return 11
-            import hashlib
-            try:
-                app_id, app_hash = registration()
-            except (ImportError, ValueError, OSError):
+            import _neirocomm_build as config
+            if hasattr(config,"APP_HASH") or hasattr(config,"APP_ID"):
                 return 4
-            expected = os.getenv("NEIRO_TEST_REGISTRATION")
-            if expected and hashlib.sha256(f"{app_id}:{app_hash}".encode()).hexdigest() != expected:
+            if os.getenv("NEIRO_TEST_PERSONAL", str(config.PERSONAL)) != str(config.PERSONAL):
                 return 5
         with tempfile.TemporaryDirectory() as temp:
             vault = Vault(Path(temp))

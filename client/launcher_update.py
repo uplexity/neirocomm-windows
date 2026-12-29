@@ -17,6 +17,7 @@ from app_config import VERSION
 
 BUNDLED = Path(__file__).resolve().parent / "installer" / "neirocommSetup.exe"
 PREVIOUS = {
+    "84d336acd077c03b2f517567f59fd7a552933b81dba72aa6ca8f9c004cc131b6": "0.5.2",
     # 0.4.5 through 0.5.1 shared a launcher.
     "d264015a46c39bc10c5a80288bea61956ea667ec8dc7f8748072c934dded32ec": "0.5.1",
     "c497e2071c86d7d88385862daf153ec70f1c8c6240293cde185f160ecd448de3": "0.4.0",

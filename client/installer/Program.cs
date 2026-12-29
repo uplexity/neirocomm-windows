@@ -13,7 +13,7 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("neirocomm для Windows")]
 [assembly: System.Reflection.AssemblyProduct("neirocomm")]
-[assembly: System.Reflection.AssemblyVersion("1.4.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.5.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace Neirocomm {
@@ -191,9 +191,9 @@ namespace Neirocomm {
             Shortcuts(true);
             StartupMode = "";
             Local.Clean(true);
-            foreach (var name in new[]{"current.txt","previous.txt","next.txt","updates.bin","rejected.txt"})
+            foreach (var name in new[]{"current.txt","previous.txt","next.txt","updates.bin","telegram.bin","rejected.txt"})
                 File.Delete(Path.Combine(Root,name));
-            foreach(var version in new[]{"0.4.0","0.4.1","0.4.2","0.4.3","0.4.4","0.5.1"})
+            foreach(var version in new[]{"0.4.0","0.4.1","0.4.2","0.4.3","0.4.4","0.5.1","0.5.2"})
                 File.Delete(Path.Combine(Root,"neirocomm.launcher."+version+".bak"));
             File.Delete(ShortcutIcon(false));
             File.Delete(Launcher);
@@ -286,7 +286,10 @@ namespace Neirocomm {
                             }
                         }
                         if (remove) { Uninstall(); return 0; }
-                        launch = new Setup().Run();
+                        string package = args.Length==2 && args[0]=="--package" &&
+                            System.Text.RegularExpressions.Regex.IsMatch(args[1],@"\A[A-Za-z]:\\") &&
+                            new DriveInfo(Path.GetPathRoot(args[1])).DriveType==DriveType.Fixed ? args[1] : null;
+                        launch = new Setup().Run(package);
                     } finally { gate.ReleaseMutex(); }
                 }
                 if (launch) Process.Start(new ProcessStartInfo(Launcher){UseShellExecute=false, WorkingDirectory=Root});

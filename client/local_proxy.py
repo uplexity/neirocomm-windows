@@ -111,7 +111,7 @@ async def manage(req, action, engine, host, headers):
             if host.local_account(aid) is not engine or engine.state.get("proxy") != old:
                 raise LocalError("Подключение изменилось. Обновите страницу.")
             # Independent empty session, never open the active auth key in a second client.
-            client = engine.client("", *engine.app_credentials(), probe=True)
+            client = engine.client("", *await engine.app_credentials(), probe=True)
             try:
                 async with asyncio.timeout(20):
                     await client.connect()
@@ -138,6 +138,6 @@ async def manage(req, action, engine, host, headers):
             engine.state.update(proxy=value,active=False)
             engine.session_ready = engine.proxy_failed = False
             engine.save()
-            engine.tg = engine.client(engine.state["session"],*engine.app_credentials())
+            engine.tg = engine.client(engine.state["session"],*await engine.app_credentials())
             engine.next_poll = 0
     return web.json_response(public(value))

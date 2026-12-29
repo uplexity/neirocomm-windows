@@ -167,7 +167,7 @@ class PlatformTests(IsolatedAsyncioTestCase):
              sign_in=AsyncMock(side_effect=[errors.PhoneCodeInvalidError(None),errors.SessionPasswordNeededError(None),True]),
              get_me=AsyncMock(return_value=SimpleNamespace(id=427881,bot=False)),is_connected=lambda:True)
         e.client=Mock(return_value=telegram)
-        e.app_credentials=lambda:(123,"x"*32)
+        e.app_credentials=AsyncMock(return_value=(123,"x"*32))
         for value in ("phone", "12025550103",number+"ext"):
             r=await self.client.post("/api/windows/telegram/phone",json={"phone":value})
             self.assertEqual(r.status_code,409)

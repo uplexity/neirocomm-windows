@@ -29,7 +29,9 @@ namespace Neirocomm {
             window.Closed+=(s,e)=>{cancelled=true; countdown.Stop();};
         }
 
-        internal bool Run() {
+        string package;
+        internal bool Run(string localPackage) {
+            package=localPackage;
             using(var signal=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,Program.ShowSetup)) {
                 var watch=new DispatcherTimer { Interval=TimeSpan.FromMilliseconds(180) };
                 watch.Tick+=(s,e)=>{
@@ -102,13 +104,14 @@ namespace Neirocomm {
                 }
                 if (cancelled) return;
                 Directory.CreateDirectory(Program.Root);
-                view.StartDownload(release);
+                if (package==null) view.StartDownload(release);
+                else view.Busy(true);
                 IProgress<int> progress=new Progress<int>(percent=>{
                     if (cancelled || run!=attempt || !busy) return;
                     if (percent==100) view.Busy(true);
                     else view.Download(release.Version.ToString(), release.Size, percent);
                 });
-                await Task.Run(()=>Program.Local.Stage(release, output=>Api.Fetch(release,secret,output,p=>{
+                await Task.Run(()=>Program.Local.Stage(release, output=>Api.Install(release,package,output,p=>{
                     if (cancelled) throw new OperationCanceledException();
                     progress.Report(p);
                 }),Updates.Probe));
@@ -120,7 +123,7 @@ namespace Neirocomm {
             } catch (Exception error) {
                 if (cancelled) return;
                 view.Error(error is TimeoutException ? "Время подтверждения истекло. Повторите установку и сверьте новый код в браузере." :
-                    error is WebException ? "Проверьте подключение к интернету и статус подписки в кабинете. Затем повторите установку." :
+                    error is WebException ? "Проверьте доступ к GitHub и статус подписки в кабинете. Затем повторите установку." :
                     error is CryptographicException || error is InvalidDataException ? "Приложение не прошло проверку. Скачайте установщик заново из кабинета neirocomm." :
                     "Закройте neirocomm через значок в трее и повторите установку.");
             } finally { busy=false; }

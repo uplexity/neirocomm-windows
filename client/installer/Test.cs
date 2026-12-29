@@ -36,6 +36,16 @@ namespace Neirocomm {
             string manifest=File.ReadAllText(real?args[2]:Path.Combine(dir,"1.txt"));
             var r = new Release(manifest);
             Assert(r.Matches(source));
+            var url=Api.Package(r);
+            Assert(url.AbsoluteUri=="https://github.com/uplexity/neirocomm-windows/releases/download/v"+r.Version+"/neirocomm.exe");
+            foreach (var uri in new[]{url,new Uri("https://release-assets.githubusercontent.com/github-production-release-asset/example")}) {
+                var request=Api.PublicRequest(uri);
+                Assert(!request.AllowAutoRedirect && request.Headers["Authorization"]==null &&
+                       request.CookieContainer==null && request.Credentials==null);
+            }
+            foreach (var bad in new[]{"http://github.com/test","https://github.com.example.com/test",
+                "https://user@github.com/test","https://github.com:444/test","https://api.neirocomm.ru/test"})
+                Reject(()=>Api.PublicRequest(new Uri(bad)));
             Reject(()=>new Release(manifest.Replace(r.Version.ToString(),"4.5.6")));
             Reject(()=>new Release(manifest.Replace(r.Version.ToString(),"../evil")));
             Reject(()=>new Release(manifest.Replace(r.Digest,new string('e',64))));
@@ -50,14 +60,13 @@ namespace Neirocomm {
             Assert(state.Key==new string('d',64) && !state.Read("updates.bin").Contains(state.Key));
             Reject(()=>state.Stage(r,f=>f.WriteByte(0),exe=>{throw new Exception("Ran corrupt app");}));
             Assert(state.Activate()==null);
-            Action<Stream> fetch=dest=>{
-                using(var f=File.OpenRead(source)) Api.Copy(f,dest,r.Size,p=>{});
-            };
+            Action<Stream> fetch=dest=>Api.Install(r,source,dest,p=>{});
             state.Stage(r,fetch,exe=>!real||Updates.Probe(exe));
             Assert(state.Load("current.txt")==null);
             Assert(state.Activate().Version==r.Version);
             state.Stage(r,f=>{throw new Exception("Redownload");},exe=>false);
             if (!real) {
+                fetch=dest=>{using(var f=File.OpenRead(source)) Api.Copy(f,dest,new FileInfo(source).Length,p=>{});};
                 var second=new Release(File.ReadAllText(Path.Combine(dir,"2.txt")));
                 var third=new Release(File.ReadAllText(Path.Combine(dir,"3.txt")));
                 source=Path.Combine(dir,"2.bin");

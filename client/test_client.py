@@ -201,6 +201,69 @@ class Tests(IsolatedAsyncioTestCase):
         raw=json.dumps(dict(api_id=123456,api_hash=self.api_secret))
         self.assertEqual(app_config.read_config(raw),(123456,self.api_secret))
 
+    def test_registration_is_private_and_cached_only_after_confirmation(self):
+        from app_config import installed_registration
+        from vault import _crypt
+        root = Path(self.temp.name)
+        secret = secrets.token_hex(32)
+        grant = root / "updates.bin"
+        profile = root / "telegram.bin"
+        calls = []
+        def handle(req):
+            calls.append(req)
+            self.assertEqual(str(req.url),"https://api.neirocomm.ru/api/desktop/windows/client-config")
+            self.assertEqual(req.headers["Authorization"],"Bearer "+secret)
+            self.assertNotIn("cookie",req.headers)
+            self.assertFalse(req.content)
+            return reply
+        def load():
+            return installed_registration(root,transport=httpx.MockTransport(handle))
+        with self.assertRaises(FileNotFoundError):
+            load()
+        self.assertFalse(calls)
+        grant.write_bytes(_crypt(secret.encode(),False))
+        for code in (401,402,403):
+            reply=httpx.Response(code)
+            with self.assertRaises(PermissionError):
+                load()
+        reply=httpx.Response(302,headers={"Location":"https://github.com/"})
+        with self.assertRaises(httpx.HTTPStatusError):
+            load()
+        self.assertEqual(len(calls),4)
+        for payload in (b"{}",b"x"*513):
+            reply=httpx.Response(200,content=payload)
+            with self.assertRaises(ValueError):
+                load()
+        self.assertFalse(profile.exists())
+        reply=httpx.Response(200,json=dict(api_id=123456,api_hash=self.api_secret))
+        self.assertEqual(load(),(123456,self.api_secret))
+        self.assertNotIn(self.api_secret.encode(),profile.read_bytes())
+        self.assertNotIn(secret.encode(),profile.read_bytes())
+        grant.unlink()
+        self.assertEqual(load(),(123456,self.api_secret))
+        self.assertEqual(len(calls),7)
+
+    def test_full_download_imports_itself_only_outside_installation(self):
+        import main, sys
+        from app_config import VERSION
+        root=Path(self.temp.name)
+        app=root/"app.exe"
+        installed=root/"neirocomm"/"app"/"versions"/VERSION/"neirocomm.exe"
+        config=SimpleNamespace(PERSONAL=False)
+        with patch.dict(sys.modules,{"_neirocomm_build":config}), patch.dict(os.environ,LOCALAPPDATA=str(root)), \
+             patch("main.bundled_hash",return_value="good"), patch("main.digest",return_value="bad") as sha, \
+             patch("subprocess.run") as run, patch.object(sys,"executable",str(app)):
+            self.assertEqual(main.install_download(),11)
+            run.assert_not_called()
+            sha.return_value="good"
+            main.install_download()
+            self.assertEqual(run.call_args.args[0],[str(main.BUNDLED),"--package",str(app)])
+            with patch.object(sys,"executable",str(installed)):
+                self.assertIsNone(main.install_download())
+            config.PERSONAL=True
+            self.assertIsNone(main.install_download())
+            run.assert_called_once()
+
     async def test_dpapi(self):
         self.assertEqual(self.vault.load()["session"],self.tg_secret)
         raw=self.vault.path.read_bytes()

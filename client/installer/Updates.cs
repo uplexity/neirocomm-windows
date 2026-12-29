@@ -11,13 +11,18 @@ namespace Neirocomm {
         const string Base = "https://api.neirocomm.ru/api/desktop/windows/";
 
         // Deliberately separate from browser and Telegram authentication.
-        static HttpWebResponse Get(string path, string secret) {
-            var request = (HttpWebRequest)WebRequest.Create(Base + path);
+        static HttpWebRequest Request(Uri target) {
+            var request = (HttpWebRequest)WebRequest.Create(target);
             request.AllowAutoRedirect = false;
             request.UseDefaultCredentials = false;
-            request.Timeout = 20000;
-            request.ReadWriteTimeout = 45000;
-            request.UserAgent = "neirocomm-setup/1.0";
+            request.Timeout = 30000;
+            request.ReadWriteTimeout = 90000;
+            request.UserAgent = "neirocomm-setup/2.0";
+            return request;
+        }
+
+        static HttpWebResponse Descriptor(string secret) {
+            var request = Request(new Uri(Base + "release"));
             request.Headers[HttpRequestHeader.Authorization] = "Bearer " + secret;
             var response = (HttpWebResponse)request.GetResponse();
             if (response.StatusCode == HttpStatusCode.OK) return response;
@@ -26,7 +31,7 @@ namespace Neirocomm {
         }
 
         internal static Release Latest(string secret) {
-            using (var response = Get("release", secret))
+            using (var response = Descriptor(secret))
             using (var reader = new StreamReader(response.GetResponseStream(), Encoding.ASCII, false)) {
                 char[] chars = new char[2049];
                 int n = reader.ReadBlock(chars, 0, chars.Length);
@@ -34,12 +39,44 @@ namespace Neirocomm {
             }
         }
 
-        internal static void Fetch(Release r, string secret, Stream dest, Action<int> progress) {
-            using (var response = Get("package/" + r.Version, secret))
-            using (var input = response.GetResponseStream()) {
-                if (response.ContentLength != r.Size) throw new InvalidDataException();
-                Copy(input, dest, r.Size, progress);
+        internal static Uri Package(Release r) {
+            return new Uri("https://github.com/uplexity/neirocomm-windows/releases/download/v"
+                + r.Version + "/neirocomm.exe");
+        }
+
+        internal static HttpWebRequest PublicRequest(Uri url) {
+            if (url.Scheme != Uri.UriSchemeHttps || !url.IsDefaultPort || url.UserInfo.Length != 0 ||
+                (url.Host != "github.com" && url.Host != "release-assets.githubusercontent.com" &&
+                 url.Host != "objects.githubusercontent.com")) throw new InvalidDataException();
+            return Request(url);
+        }
+
+        // A fresh anonymous request for every hop. Never pass an installation key
+        // or a browser cookie to the release host, including on CDN redirects.
+        internal static void Fetch(Release r, Stream dest, Action<int> progress) {
+            Uri url = Package(r);
+            for (int attempt=0; attempt<5; attempt++) {
+                using (var response=(HttpWebResponse)PublicRequest(url).GetResponse()) {
+                    int code=(int)response.StatusCode;
+                    if (code==301 || code==302 || code==303 || code==307 || code==308) {
+                        string location=response.Headers["Location"];
+                        if (String.IsNullOrEmpty(location)) throw new InvalidDataException();
+                        url=new Uri(url,location);
+                        continue;
+                    }
+                    if (code!=200 || (response.ContentLength!=-1 && response.ContentLength!=r.Size))
+                        throw new InvalidDataException();
+                    using (var input=response.GetResponseStream()) Copy(input,dest,r.Size,progress);
+                    return;
+                }
             }
+            throw new InvalidDataException();
+        }
+
+        internal static void Install(Release r, string local, Stream dest, Action<int> progress) {
+            if (local!=null && r.Matches(local)) {
+                using(var input=File.OpenRead(local)) Copy(input,dest,r.Size,progress);
+            } else Fetch(r,dest,progress);
         }
 
         internal static void Copy(Stream input, Stream dest, long size, Action<int> progress) {
@@ -176,7 +213,7 @@ namespace Neirocomm {
                 string secret = Key;
                 if (secret.Length != 64) return;
                 Release latest = Api.Latest(secret);
-                Stage(latest, s => Api.Fetch(latest,secret,s,p => {}), Probe);
+                Stage(latest, s => Api.Fetch(latest,s,p => {}), Probe);
             } catch (WebException e) {
                 if (e.Response != null) e.Response.Close();
             } catch (Exception) {

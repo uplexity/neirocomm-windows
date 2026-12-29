@@ -120,8 +120,12 @@ class Host:
         while True:
             await asyncio.sleep(1)
             for engine in self.clients.all:
-                if engine.state.get("session") and engine.sync and time.monotonic() >= engine.next_poll:
-                    self.schedule(engine, "tick")
+                if engine.state.get("session") and time.monotonic() >= engine.next_poll:
+                    if engine.sync:
+                        self.schedule(engine, "tick")
+                    elif engine.tg is None and not engine.lock.locked():
+                        # The first update can start while the PC is offline.
+                        self.schedule(engine, "boot")
 
     async def close(self):
         await self.runner.cleanup()

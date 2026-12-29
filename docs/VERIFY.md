@@ -1,4 +1,4 @@
-# Проверка Windows-клиента 0.5.2
+# Проверка Windows-клиента 0.5.3
 
 Версия для Windows 10 и 11 x64. Команды ниже выполняются в PowerShell из корня репозитория. Для проверки достаточно Python 3.12. Сборка программы и тесты хранилища требуют Windows. Можно сначала ознакомиться с кодом без запуска.
 
@@ -8,13 +8,13 @@
 
 ```powershell
 $downloads = Join-Path $HOME 'Downloads'
-Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $downloads 'neirocommSetup.exe')
+Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $downloads 'neirocomm.exe')
 Get-Content -LiteralPath .\version\SHA256SUMS.txt
 ```
 
-Сравните полученную строку SHA-256 со строкой для `neirocommSetup.exe`. Для дополнительной сверки доступны [контрольные суммы на сайте neirocomm](https://app.neirocomm.ru/assets/windows/0.5.2/SHA256SUMS.txt) и [архив исходников 0.5.2](https://app.neirocomm.ru/assets/windows/0.5.2/source.zip). Установщик скачивает текущую версию. После обновления приложения возьмите контрольные суммы именно установленной версии.
+Сравните полученную строку SHA-256 со строкой для `neirocomm.exe`. Для дополнительной сверки доступны [контрольные суммы на сайте neirocomm](https://app.neirocomm.ru/assets/windows/0.5.3/SHA256SUMS.txt) и [архив исходников 0.5.3](https://app.neirocomm.ru/assets/windows/0.5.3/source.zip). Сетевой установщик скачивает текущую версию с GitHub. После обновления приложения возьмите контрольные суммы именно установленной версии.
 
-Установщик и приложение 0.5.2 выпускаются без подписи издателя Windows Authenticode. При несовпадении хеша откажитесь от запуска. Не отключайте средства защиты Windows.
+Установщик и приложение 0.5.3 выпускаются без подписи издателя Windows Authenticode. При несовпадении хеша откажитесь от запуска. Не отключайте средства защиты Windows.
 
 ## 2. Сравнить код с архивом
 
@@ -22,15 +22,15 @@ Get-Content -LiteralPath .\version\SHA256SUMS.txt
 
 ```powershell
 py -3.12 -I .\tools\verify.py
-py -3.12 -I .\tools\verify.py --source (Join-Path $downloads 'source.zip') --installer (Join-Path $downloads 'neirocommSetup.exe')
+py -3.12 -I .\tools\verify.py --source (Join-Path $downloads 'source.zip') --app (Join-Path $downloads 'neirocomm.exe')
 ```
 
 [Скрипт проверки](../tools/verify.py) использует стандартную библиотеку Python. Он читает локальные файлы, проверяет 79 контрольных сумм из [client.sha256](../version/client.sha256) и при наличии `--source` сравнивает каждый файл архива с каталогом [client](../client/). Файлы, добавленные локально вне списка, в проверку не входят. Для сборки берите чистую копию репозитория.
 
-Установленное приложение можно проверить отдельно, если у вас версия 0.5.2.
+Установленное приложение можно проверить отдельно, если у вас версия 0.5.3.
 
 ```powershell
-$app = Join-Path $env:LOCALAPPDATA 'neirocomm\app\versions\0.5.2\neirocomm.exe'
+$app = Join-Path $env:LOCALAPPDATA 'neirocomm\app\versions\0.5.3\neirocomm.exe'
 py -3.12 -I .\tools\verify.py --app $app
 ```
 
@@ -70,21 +70,20 @@ Get-FileHash .\release\neirocommSetup.exe -Algorithm SHA256
 & $python -I ..\tools\verify.py --installer .\release\neirocommSetup.exe
 ```
 
-При проверке версии 0.5.2 установщик, собранный из этого набора файлов на машине выпуска, побайтно совпал с опубликованным. Отдельную подпись [описания версии приложения](../version/release.txt) проверяет [код установщика](../client/installer/Release.cs) с помощью [открытого ключа](../client/installer/trust.xml). Внутренняя подпись обновлений и Authenticode выполняют разные задачи.
+При проверке версии 0.5.3 установщик, собранный из этого набора файлов на машине выпуска, побайтно совпал с опубликованным. Отдельную подпись [описания версии приложения](../version/release.txt) проверяет [код установщика](../client/installer/Release.cs) с помощью [открытого ключа](../client/installer/trust.xml). Внутренняя подпись обновлений и Authenticode выполняют разные задачи.
 
-## 5. Собрать программу со своими реквизитами
+## 5. Пересобрать полный EXE
 
-В обычном установщике этот шаг не требуется. Для ручной сборки создайте собственное приложение через [my.telegram.org/apps](https://my.telegram.org/apps). Работайте в каталоге `client`.
-
-```powershell
-Copy-Item -LiteralPath .\config.example.json -Destination .\config.local.json
-```
-
-Заполните в локальной копии поля `api_id` и `api_hash`. Используйте только регистрационные данные своего Telegram-приложения. Никогда не помещайте туда пароль, код входа, строку сессии или токен CLI. Защитите файл, временный каталог и полученную сборку от посторонних. Не загружайте их на GitHub.
+В каталоге `client` выполните команды в окружении из раздела 3. Для сборки использовались CPython 3.12.14 x64, закреплённые зависимости и пакеты NuGet из скрипта сборки.
 
 ```powershell
 & $python .\build.py
 Get-FileHash .\release\neirocomm.exe -Algorithm SHA256
+& $python -I ..\tools\verify.py --app .\release\neirocomm.exe
 ```
 
-Личная сборка содержит другую пару регистрационных данных и будет иметь другой хеш. Её можно запускать отдельно из папки сборки. Работа с сервисом по-прежнему требует входа в neirocomm. Дополнительные сведения об окружении и компонентах приведены в [инструкции клиента](../client/README.md).
+Совпадение SHA-256 подтверждает побайтовую идентичность пересобранного файла выпуску. В другом окружении результат может отличаться. Проверьте версии инструментов и зависимости. Не запускайте файл с необъяснёнными отличиями. Для отдельной сборки с собственными реквизитами Telegram есть [личный режим](../client/README.md).
+
+## 6. Проверить источник обновлений
+
+[Updates.cs](../client/installer/Updates.cs) отправляет ключ установки только в API neirocomm. [Release.cs](../client/installer/Release.cs) проверяет подпись описания версии встроенным открытым ключом. Адрес EXE формируется по номеру версии. Запрос к GitHub и переход на его файловый сервер выполняются без авторизации. Программа активирует файл после сверки SHA-256 и автономного теста. При запуске полного EXE из папки загрузок этот же механизм проверяет локальный файл.

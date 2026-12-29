@@ -126,7 +126,8 @@ class Engine(ChannelClient):
             s.pop("api_hash", None)
             s.pop("api_id", None)
             self.save()
-        self.tg = self.client(s["session"], *self.app_credentials())
+        self.next_poll = time.monotonic()+60
+        self.tg = self.client(s["session"], *await self.app_credentials())
         if s.get("device"):
             self.sync = Sync(s["device"])
         self.emit("pair", (s.get("pin",""), s.get("link",""))) if not s.get("bound") else self.home()
@@ -140,9 +141,11 @@ class Engine(ChannelClient):
         self.emit("login", None)
 
     @staticmethod
-    def app_credentials():
+    async def app_credentials():
         try:
-            return registration()
+            return await asyncio.to_thread(registration)
+        except (PermissionError, FileNotFoundError):
+            raise LocalError("Проверьте подписку и подтвердите установку neirocomm заново.") from None
         except (OSError, ValueError, ImportError):
             raise LocalError("Не удалось загрузить настройки сборки. Проверьте версию приложения.") from None
 
@@ -155,7 +158,7 @@ class Engine(ChannelClient):
         if wait>0:
             raise LocalError("Telegram ограничил вход. Повторите через %s с." % (wait+1))
         try:
-            self.tg = self.client("", *self.app_credentials())
+            self.tg = self.client("", *await self.app_credentials())
             self.status("Подключаюсь к Telegram…")
             try:
                 async with asyncio.timeout(55):
@@ -297,7 +300,7 @@ class Engine(ChannelClient):
             s["active"] = False
             self.save()
             self.proxy_failed = self.session_ready = False
-            self.tg = self.client(s["session"],*self.app_credentials())
+            self.tg = self.client(s["session"],*await self.app_credentials())
             self.next_poll = time.monotonic()+30
             return
         if self.relay and self.relay.poller and not self.relay.poller.done():
@@ -343,7 +346,7 @@ class Engine(ChannelClient):
 
             child = Engine(SubVault(), lambda *_:None)
             child.owner = self
-            child.tg = child.client(data["session"], *self.app_credentials())
+            child.tg = child.client(data["session"], *await self.app_credentials())
             self.reserves[tid] = child
         return self.reserves[tid]
 

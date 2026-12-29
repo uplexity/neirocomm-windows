@@ -3,9 +3,10 @@ from pathlib import Path
 import asyncio
 import tempfile
 from unittest import IsolatedAsyncioTestCase
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx
+import startup
 from host import Host
 from vault import Vault
 
@@ -54,6 +55,52 @@ class PlatformTests(IsolatedAsyncioTestCase):
         self.assertEqual([r.url.path for r in self.remote],["/api/auth/me"])
         self.remote.clear()
 
+
+    async def test_startup_is_local_typed_and_reversible(self):
+        route = "/api/windows/startup"
+        disabled = {"enabled":False,"in_tray":False}
+        tray = {"enabled":True,"in_tray":True}
+        window = {"enabled":True,"in_tray":False}
+        launcher = self.root / "test user" / "neirocomm.exe"
+        entry = {}
+        def read(key,name):
+            if name not in entry:
+                raise FileNotFoundError()
+            return entry[name]
+        def write(key,name,_,kind,value):
+            entry[name]=(value,kind)
+        registry = MagicMock(REG_SZ=1, KEY_QUERY_VALUE=1, KEY_SET_VALUE=2)
+        registry.QueryValueEx.side_effect=read
+        registry.SetValueEx.side_effect=write
+        registry.DeleteValue.side_effect=lambda key,name:entry.pop(name)
+        with patch.object(startup,"winreg",registry), patch.object(startup,"launcher_path",return_value=launcher):
+            self.assertEqual((await self.client.get(route)).status_code,401)
+            self.assertEqual((await self.client.put(route,json=tray)).status_code,401)
+            await self.sign_in()
+            for data in (None,[],{},{"enabled":"yes","in_tray":True},{"enabled":False,"in_tray":True},
+                         {"enabled":1,"in_tray":0},dict(tray,command="other")):
+                self.assertEqual((await self.client.put(route,content="null" if data is None else None,json=data)).status_code,400)
+            self.assertEqual((await self.client.post(route,json=tray)).status_code,405)
+            self.assertEqual((await self.client.put(route,json=tray,headers={"Origin":"https://example.com"})).status_code,403)
+            self.assertFalse(registry.OpenKey.called)
+            self.assertEqual((await self.client.get(route)).json(),disabled)
+            self.assertFalse(registry.SetValueEx.called)
+            for data,option in ((window,"--startup-window"),(tray,"--startup"),(tray,"--startup"),(window,"--startup-window")):
+                self.assertEqual((await self.client.put(route,json=data)).json(),data)
+                self.assertEqual(entry,{"neirocomm":(f'"{launcher}" {option}',1)})
+                self.assertEqual((await self.client.get(route)).json(),data)
+            self.assertEqual(registry.SetValueEx.call_count,3)
+            for args in registry.OpenKey.call_args_list:
+                self.assertEqual(args.args[:2],(registry.HKEY_CURRENT_USER,startup.RUN_KEY))
+            self.assertEqual((await self.client.put(route,json=disabled)).json(),disabled)
+            self.assertFalse(entry)
+            entry["neirocomm"]=("another program",1)
+            for data in (disabled,tray):
+                self.assertEqual((await self.client.put(route,json=data)).status_code,409)
+                self.assertEqual(entry,{"neirocomm":("another program",1)})
+            registry.OpenKey.side_effect=PermissionError()
+            self.assertEqual((await self.client.put(route,json=window)).status_code,409)
+            self.assertFalse(self.remote)
 
     async def test_assistant_first_delta_precedes_completion_and_stays_in_profile(self):
         await self.sign_in()

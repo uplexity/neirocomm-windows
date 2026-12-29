@@ -1,6 +1,6 @@
 # neirocomm для Windows
 
-**0.5.1 beta** · Windows 10 и 11 x64 · [Скачать установщик](https://github.com/georgeeeeeeeeeeee/neirocomm-windows/releases/download/v0.5.1/neirocommSetup.exe) · [Файлы выпуска](https://github.com/georgeeeeeeeeeeee/neirocomm-windows/releases/tag/v0.5.1) · [Проверить исходники](docs/VERIFY.md)
+**0.5.2 beta** · Windows 10 и 11 x64 · [Скачать установщик](https://github.com/uplexity/neirocomm-windows/releases/download/v0.5.2/neirocommSetup.exe) · [Файлы выпуска](https://github.com/uplexity/neirocomm-windows/releases/tag/v0.5.2) · [Проверить исходники](docs/VERIFY.md)
 
 neirocomm помогает готовить и публиковать комментарии в Telegram. Приложение для Windows позволяет подключить Telegram, Codex и Claude Code на своём компьютере и управлять работой через [веб-кабинет](https://app.neirocomm.ru/).
 
@@ -14,11 +14,23 @@ neirocomm помогает готовить и публиковать комме
 
 ## Установка
 
-1. Скачайте [neirocommSetup.exe](https://github.com/georgeeeeeeeeeeee/neirocomm-windows/releases/download/v0.5.1/neirocommSetup.exe). Сверьте [SHA-256](version/SHA256SUMS.txt) до запуска. В версии 0.5.1 нет подписи издателя Windows. Не отключайте защиту системы.
+1. Скачайте [neirocommSetup.exe](https://github.com/uplexity/neirocomm-windows/releases/download/v0.5.2/neirocommSetup.exe). Сверьте [SHA-256](version/SHA256SUMS.txt) до запуска. В версии 0.5.2 нет подписи издателя Windows. Не отключайте защиту системы.
 2. Запустите установщик. Войдите в кабинет neirocomm и подтвердите установку, проверив совпадение кода. Для загрузки программы и обновлений требуется доступ по подписке. Регистрировать собственное Telegram-приложение при обычной установке не нужно.
 3. Откройте neirocomm через ярлык. Войдите в профиль и выберите аккаунт. Для локального режима подключите Telegram на этом ПК. В разделе **Подключения** можно проверить место хранения сессий и выбрать ИИ.
 
 Для работы через локальную сессию оставьте клиент запущенным. Окно можно закрыть в трей. Если ПК выключен, история и настройки доступны в кабинете, а готовый комментарий можно поставить в очередь на отправку после подключения.
+
+## Автозапуск в Windows
+
+Откройте **Настройки → Приложение**. Переключатели также доступны в установщике. Выбор сохраняется на этом компьютере для всех аккаунтов текущего пользователя Windows.
+
+| При входе в Windows | Запускать при входе | Запускать в трее без открытия окна |
+| --- | --- | --- |
+| Открывать neirocomm вручную | Выкл. | Недоступно |
+| Открывать окно автоматически | Вкл. | Выкл. |
+| Работать в фоне | Вкл. | Вкл. |
+
+Значок в трее и ярлык открывают окно уже запущенного приложения. Чтобы остановить приложение, выберите «Завершить работу» в меню значка.
 
 ## Как проверить клиент
 
@@ -27,12 +39,13 @@ neirocomm помогает готовить и публиковать комме
 | Вход в Telegram и хранение сессий | [engine.py](client/engine.py), [vault.py](client/vault.py), [local_accounts.py](client/local_accounts.py) |
 | Работа с Codex, Claude Code и личным ключом OpenAI | [local_ai.py](client/local_ai.py), [local_openai.py](client/local_openai.py) |
 | Обмен с сервером и список доступных операций | [host.py](client/host.py), [sync_api.py](client/sync_api.py), [relay.py](client/relay.py), [telegram_ops.py](client/telegram_ops.py) |
+| Автозапуск для текущего пользователя Windows | [startup.py](client/startup.py), [main.py](client/main.py), [Program.cs](client/installer/Program.cs) |
 | Тесты на подставных данных | [test_client.py](client/test_client.py), [test_host.py](client/test_host.py), [test_window.py](client/test_window.py) |
 | Установщик, проверка обновлений и окно Windows | [installer](client/installer/), [window](client/window/), [описание версии](version/release.txt) |
 
-Каталог [client](client/) содержит те же 78 файлов, что и [архив исходников 0.5.1](https://github.com/georgeeeeeeeeeeee/neirocomm-windows/releases/download/v0.5.1/source.zip). В их числе код клиента на Python и C#, собранный веб-интерфейс [ui.zip](client/ui.zip) и лицензии компонентов. Серверная часть и исходный проект веб-кабинета в этот репозиторий не входят.
+Каталог [client](client/) содержит те же 79 файлов, что и [архив исходников 0.5.2](https://github.com/uplexity/neirocomm-windows/releases/download/v0.5.2/source.zip). В их числе код клиента на Python и C#, собранный веб-интерфейс [ui.zip](client/ui.zip) и лицензии компонентов. Серверная часть и исходный проект веб-кабинета в этот репозиторий не входят.
 
-При подготовке выпуска все 38 тестов клиента прошли. Пересобранный установщик совпал с официальным побайтно. При самостоятельной сборке основного приложения используются ваши Telegram API ID и API Hash, поэтому хеш полученного EXE будет другим. Открытый код и контрольные суммы позволяют провести проверку. Они не доказывают, какие данные хранит сервер.
+При подготовке выпуска все 40 тестов клиента прошли. Пересобранный установщик совпал с официальным побайтно. При самостоятельной сборке основного приложения используются ваши Telegram API ID и API Hash, поэтому хеш полученного EXE будет другим. Открытый код и контрольные суммы позволяют провести проверку. Они не доказывают, какие данные хранит сервер.
 
 **[Проверка, тесты и самостоятельная сборка](docs/VERIFY.md)** · [Руководство клиента](client/README.md) · [Лицензии компонентов](client/licenses/)
 

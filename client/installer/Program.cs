@@ -135,15 +135,28 @@ namespace Neirocomm {
             catch(Exception) { return false; } // A locked or offline desktop must not block startup.
         }
 
-        internal static bool AutoStart {
+        // Keep the original --startup command for existing tray users.
+        internal const string TrayMode = "--startup", WindowMode = "--startup-window";
+        internal static string StartupMode {
             get {
-                using (var k = Registry.CurrentUser.OpenSubKey(StartupKey))
-                    return k != null && (string)k.GetValue("neirocomm") == Quoted+" --startup";
+                using (var key = Registry.CurrentUser.OpenSubKey(StartupKey)) {
+                    if (key == null) return "";
+                    var value = key.GetValue("neirocomm",null,RegistryValueOptions.DoNotExpandEnvironmentNames);
+                    if (value == null) return "";
+                    if (key.GetValueKind("neirocomm")==RegistryValueKind.String)
+                        foreach (var mode in new[]{TrayMode, WindowMode})
+                            if (string.Equals(value as string,Quoted+" "+mode,StringComparison.OrdinalIgnoreCase))
+                                return mode;
+                    return null; // Leave an unrelated entry untouched.
+                }
             }
             set {
-                using (var k = Registry.CurrentUser.CreateSubKey(StartupKey)) {
-                    if (value) k.SetValue("neirocomm", Quoted+" --startup");
-                    else if (AutoStart) k.DeleteValue("neirocomm",false);
+                if (value!="" && value!=TrayMode && value!=WindowMode) throw new ArgumentException();
+                var current=StartupMode;
+                if (current==null || current==value) return;
+                using (var key = Registry.CurrentUser.CreateSubKey(StartupKey)) {
+                    if (value=="") key.DeleteValue("neirocomm",false);
+                    else key.SetValue("neirocomm",Quoted+" "+value,RegistryValueKind.String);
                 }
             }
         }
@@ -160,13 +173,13 @@ namespace Neirocomm {
             }
         }
 
-        internal static void Register(bool startup) {
+        internal static void Register(string startup) {
             Updates.Write(Launcher, file => {
                 using (var source = File.OpenRead(Executable)) source.CopyTo(file);
             });
             VersionInfo(Local.Load("next.txt") ?? Local.Load("current.txt"));
             Shortcuts(false);
-            AutoStart = startup;
+            StartupMode = startup;
         }
 
         static void Uninstall() {
@@ -176,11 +189,11 @@ namespace Neirocomm {
                 "Удалить",true)) return;
             if ((File.GetAttributes(Root) & FileAttributes.ReparsePoint) != 0) throw new IOException();
             Shortcuts(true);
-            AutoStart = false;
+            StartupMode = "";
             Local.Clean(true);
             foreach (var name in new[]{"current.txt","previous.txt","next.txt","updates.bin","rejected.txt"})
                 File.Delete(Path.Combine(Root,name));
-            foreach(var version in new[]{"0.4.0","0.4.1","0.4.2","0.4.3","0.4.4"})
+            foreach(var version in new[]{"0.4.0","0.4.1","0.4.2","0.4.3","0.4.4","0.5.1"})
                 File.Delete(Path.Combine(Root,"neirocomm.launcher."+version+".bak"));
             File.Delete(ShortcutIcon(false));
             File.Delete(Launcher);
@@ -188,7 +201,7 @@ namespace Neirocomm {
             if (Directory.GetFileSystemEntries(Root).Length == 0) Directory.Delete(Root);
         }
 
-        static int Run(bool startup) {
+        static int Run(string mode) {
             Release r = Local.Activate();
             if (r == null) throw new InvalidDataException();
             try { Local.Clean(false); } catch (IOException) {}
@@ -196,7 +209,7 @@ namespace Neirocomm {
                 VersionInfo(r);
                 var clock = Stopwatch.StartNew();
                 try {
-                    using (var child = Process.Start(new ProcessStartInfo(Local.Binary(r),startup ? "--startup" : "") {
+                    using (var child = Process.Start(new ProcessStartInfo(Local.Binary(r),mode) {
                         WorkingDirectory=Root, UseShellExecute=false
                     })) {
                         // A new release is staged alongside the running app.
@@ -219,14 +232,26 @@ namespace Neirocomm {
         [STAThread]
         static int Main(string[] args) {
             bool installed = string.Equals(Executable,Launcher,StringComparison.OrdinalIgnoreCase);
-            bool startup = installed && args.Length == 1 && args[0] == "--startup";
+            bool startup = installed && args.Length == 1 && (args[0] == TrayMode || args[0] == WindowMode);
             bool launch = false;
             try {
                 ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                 if (args.Length == 1 && args[0] == "--self-test") {
                     var view = new SetupView(false);
                     view.CheckLayout();
+                    if(view.InTray.IsEnabled || view.Mode!="") return 2;
+                    view.Startup.IsChecked=true;
+                    if(!view.InTray.IsEnabled || view.Mode!=WindowMode) return 3;
+                    view.InTray.IsChecked=true;
+                    if(view.Mode!=TrayMode) return 4;
+                    view.Startup.IsChecked=false;
+                    if(view.InTray.IsEnabled || view.InTray.IsChecked==true || view.Mode!="") return 5;
+                    view.Welcome(TrayMode);
+                    if(view.Mode!=TrayMode || !view.InTray.IsEnabled) return 6;
                     view.SetTheme(true);
+                    view.CheckLayout();
+                    view.Welcome(WindowMode);
+                    if(view.Mode!=WindowMode) return 7;
                     view.Pair("01234567",false);
                     view.CheckLayout();
                     using (var key = new RSACryptoServiceProvider(new CspParameters(24))) {
@@ -253,10 +278,10 @@ namespace Neirocomm {
                         if (installed) {
                             using(var signal=new EventWaitHandle(false,EventResetMode.AutoReset,ShowWindow)) {
                                 RefreshShortcuts();
-                                int result=Run(startup);
+                                int result=Run(startup ? args[0] : "");
                                 // A click while the client was exiting and
                                 // waiting for the updater must reopen the app.
-                                while(result==0 && signal.WaitOne(0))result=Run(false);
+                                while(result==0 && signal.WaitOne(0))result=Run("");
                                 return result;
                             }
                         }

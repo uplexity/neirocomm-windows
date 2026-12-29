@@ -101,6 +101,9 @@
                             <ContentPresenter VerticalAlignment="Center" Margin="10,0,0,0"/>
                         </StackPanel>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value=".48"/>
+                            </Trigger>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="Track" Property="Background" Value="{DynamicResource Accent}"/>
                                 <Setter TargetName="Thumb" Property="Background" Value="{DynamicResource OnAccent}"/>
@@ -145,11 +148,11 @@
                           Stroke="{x:Null}" StrokeThickness="0" Fill="{DynamicResource Text}"/>
                 </StackPanel>
                 <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
-                    <Button Name="Minimize" Style="{StaticResource HeaderButton}" TabIndex="3"
+                    <Button Name="Minimize" Style="{StaticResource HeaderButton}" TabIndex="4"
                             ToolTip="Свернуть" AutomationProperties.Name="Свернуть">
                         <Path Width="18" Height="18" Data="M3 9 H15"/>
                     </Button>
-                    <Button Name="Close" Style="{StaticResource HeaderButton}" TabIndex="4"
+                    <Button Name="Close" Style="{StaticResource HeaderButton}" TabIndex="5"
                             ToolTip="Закрыть" AutomationProperties.Name="Закрыть">
                         <Path Width="18" Height="18" Data="M3 3 L15 15 M15 3 L3 15"/>
                     </Button>
@@ -161,8 +164,12 @@
                        FontFamily="{DynamicResource BodyFont}" LineHeight="25" LineStackingStrategy="BlockLineHeight"
                        Foreground="{DynamicResource Muted}"/>
             <Grid Name="Details" Grid.Row="3" Margin="0,18,0,0" MinHeight="56">
-                <CheckBox Name="Startup" TabIndex="0" HorizontalAlignment="Left" VerticalAlignment="Center"
-                          Content="Запускать при входе в Windows"/>
+                <StackPanel Name="StartupOptions" VerticalAlignment="Center">
+                    <CheckBox Name="Startup" TabIndex="0" HorizontalAlignment="Left"
+                              Content="Запускать при входе в Windows"/>
+                    <CheckBox Name="InTray" TabIndex="1" HorizontalAlignment="Left" IsEnabled="False"
+                              Content="Запускать в трее без открытия окна"/>
+                </StackPanel>
                 <Grid Name="Pair" Visibility="Collapsed">
                     <Border CornerRadius="14" Background="{DynamicResource Side}" HorizontalAlignment="Left"
                             Padding="16,0" MinWidth="175">
@@ -197,8 +204,8 @@
                 </StackPanel>
             </Grid>
             <StackPanel Name="Actions" Grid.Row="4" Margin="0,24,0,0" HorizontalAlignment="Right" Orientation="Horizontal">
-                <Button Name="Cancel" TabIndex="2" Content="Отмена"/>
-                <Button Name="Primary" Tag="Primary" TabIndex="1" Margin="10,0,0,0" IsDefault="True"
+                <Button Name="Cancel" TabIndex="3" Content="Отмена"/>
+                <Button Name="Primary" Tag="Primary" TabIndex="2" Margin="10,0,0,0" IsDefault="True"
                         Background="{DynamicResource Accent}" BorderBrush="{DynamicResource Accent}" Foreground="{DynamicResource OnAccent}">
                     <StackPanel Orientation="Horizontal">
                         <Path Name="ActionIcon" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" StrokeThickness="1.6"/>

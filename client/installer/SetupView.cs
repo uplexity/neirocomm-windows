@@ -18,7 +18,11 @@ namespace Neirocomm {
     internal sealed class SetupView {
         internal readonly Grid Root;
         internal readonly Button Primary, Cancel;
-        internal readonly CheckBox Startup;
+        internal readonly CheckBox Startup, InTray;
+        internal string Mode {
+            get { return Startup.IsChecked!=true ? "" :
+                         InTray.IsChecked==true ? Program.TrayMode : Program.WindowMode; }
+        }
         bool dark;
 
         internal T Part<T>(string name) where T : FrameworkElement {
@@ -41,8 +45,11 @@ namespace Neirocomm {
             Primary = Part<Button>("Primary");
             Cancel = Part<Button>("Cancel");
             Startup = Part<CheckBox>("Startup");
+            InTray = Part<CheckBox>("InTray");
+            Startup.Checked+=(s,e)=>InTray.IsEnabled=true;
+            Startup.Unchecked+=(s,e)=>{ InTray.IsChecked=false; InTray.IsEnabled=false; };
             SetTheme(darkTheme);
-            Welcome(false);
+            Welcome("");
         }
 
         // Values mirror the cabinet's src/monochrome.css.
@@ -76,7 +83,7 @@ namespace Neirocomm {
         void Show(string title, string description, string section, string action, string icon = "") {
             Part<TextBlock>("Heading").Text=title;
             Part<TextBlock>("Description").Text=description;
-            foreach (var name in new[]{"Startup","Pair","Download","Working"})
+            foreach (var name in new[]{"StartupOptions","Pair","Download","Working"})
                 Part<FrameworkElement>(name).Visibility = section==name ? Visibility.Visible : Visibility.Collapsed;
             Part<Grid>("Details").Visibility=section==null ? Visibility.Collapsed : Visibility.Visible;
             var rotation = (RotateTransform)Part<Grid>("Spinner").RenderTransform;
@@ -94,11 +101,14 @@ namespace Neirocomm {
             Cancel.Content="Отмена";
         }
 
-        internal void Welcome(bool autoStart) {
-            Startup.IsChecked=autoStart;
+        internal void Welcome(string mode) {
+            Startup.IsEnabled=mode!=null;
+            Startup.IsChecked=mode==Program.TrayMode || mode==Program.WindowMode;
+            InTray.IsEnabled=Startup.IsChecked==true;
+            InTray.IsChecked=mode==Program.TrayMode;
             Show("Установка для Windows",
                 "Ярлыки появятся на рабочем столе и в меню «Пуск». Обновления будут устанавливаться автоматически.",
-                "Startup","Установить",DownloadIcon);
+                "StartupOptions","Установить",DownloadIcon);
         }
         internal void Pair(string code, bool browserFailed) {
             Part<TextBlock>("Code").Text=code;

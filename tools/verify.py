@@ -40,7 +40,7 @@ def run():
     files = sums(META / "client.sha256")
     published = sums(META / "SHA256SUMS.txt")
     require(set(published) == {"neirocommSetup.exe", "neirocomm.exe", "source.zip"}, "Wrong release file list")
-    require(len(files) == 78, "Unexpected snapshot size")
+    require(len(files) == 79, "Unexpected snapshot size")
     for name, expected in files.items():
         path = CLIENT / name
         require(path.resolve().is_relative_to(CLIENT.resolve()) and not path.is_symlink(), "Unexpected source path")
@@ -48,7 +48,7 @@ def run():
     example = json.loads((CLIENT / "config.example.json").read_text("utf-8"))
     require(example == {"api_id": "", "api_hash": ""}, "Telegram settings are not empty")
     info = (META / "release.txt").read_text("ascii").splitlines()
-    require(len(info) == 5 and info[:2] == ["neirocomm/windows-x64/v1", "0.5.1"], "Wrong release")
+    require(len(info) == 5 and info[:2] == ["neirocomm/windows-x64/v1", "0.5.2"], "Wrong release")
     require(info[3] == published["neirocomm.exe"], "Application hashes disagree")
     print(f"OK: {len(files)} tracked client files for Windows {info[1]}")
     for path, key in ((args.source, "source.zip"), (args.installer, "neirocommSetup.exe"), (args.app, "neirocomm.exe")):

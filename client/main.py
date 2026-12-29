@@ -12,6 +12,7 @@ from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (QApplication, QFileDialog, QMessageBox, QSystemTrayIcon, QMenu)
 
 from app_config import registration
+from startup import TRAY, WINDOW
 from launcher_update import BUNDLED, bundled_hash, digest, upgrade_installed
 from host import Host
 from native_window import Window, request_focus, self_test as window_test
@@ -108,6 +109,12 @@ async def smoke(vault):
         await host.close()
 
 
+def launch_mode(args):
+    # The launcher only passes these flags on Windows sign-in. A shortcut
+    # always opens the workspace, even if the client started in the tray.
+    return args[0] if len(args) == 1 and args[0] in (TRAY, WINDOW) else None
+
+
 def main():
     testing = "--self-test" in sys.argv
     if testing:
@@ -137,17 +144,20 @@ def main():
                 return 2
             vault.save({})
             return asyncio.run(smoke(vault))
+    mode = launch_mode(sys.argv[1:])
     app.setQuitOnLastWindowClosed(False)
     vault = Vault()
     lock = QLockFile(str(vault.path.with_suffix(".lock")))
     lock.setStaleLockTime(0)
     if not lock.tryLock(0):
-        request_focus()
+        if mode is None:
+            request_focus()
         return 0
     try:
         runtime = Runtime(vault)
     except Exception:
-        QMessageBox.warning(None,"neirocomm","Не удалось открыть данные профиля Windows.")
+        if mode != TRAY:
+            QMessageBox.warning(None,"neirocomm","Не удалось открыть данные профиля Windows.")
         return 1
     app.aboutToQuit.connect(runtime.close)
     tray = QSystemTrayIcon(icon(),app)
@@ -158,7 +168,7 @@ def main():
     tray.setContextMenu(menu)
     tray.activated.connect(lambda reason: tray_activation(reason, runtime.open))
     tray.show()
-    if "--startup" not in sys.argv or not runtime.host.clients.has_session:
+    if mode != TRAY:
         QTimer.singleShot(0,runtime.open)
     if not upgrade_installed():
         QTimer.singleShot(8000,upgrade_installed)

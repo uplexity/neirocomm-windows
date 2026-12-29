@@ -15,6 +15,7 @@ import httpx
 from engine import LocalError
 from local_accounts import LocalAccounts
 from vault import Vault
+import startup
 
 API = "https://api.neirocomm.ru"
 UI = Path(__file__).with_name("ui.zip")
@@ -359,6 +360,18 @@ class Host:
         if not self.platform_user:
             return problem("Сначала войдите в профиль neirocomm.",401)
         profile = str(self.platform_user)
+        if path == "/windows/startup":
+            if req.method not in ("GET", "PUT"):
+                return problem("Метод недоступен.", 405)
+            changes = None
+            if req.method == "PUT":
+                changes = await req.json()
+                if changes is None:
+                    return problem("Проверьте настройки автозапуска.", 400)
+            try:
+                return web.json_response(startup.preferences(changes))
+            except startup.StartupError as exc:
+                return problem(str(exc))
         if path == "/windows/preferences" and req.method == "GET":
             return web.json_response(dict(theme=self.theme, selected=self.selection.get(profile,"")))
         if path == "/windows/selection" and req.method == "POST":

@@ -20,7 +20,7 @@ namespace Neirocomm {
 
         internal Setup() {
             view=window.View;
-            view.Welcome(Program.AutoStart);
+            view.Welcome(Program.StartupMode);
             countdown.Tick+=(s,e)=>view.Remaining(Minutes*60-(int)clock.Elapsed.TotalSeconds);
             view.Primary.Click+=async (s,e)=>{
                 if (link!=null) OpenBrowser();
@@ -114,7 +114,7 @@ namespace Neirocomm {
                 }),Updates.Probe));
                 if (cancelled) return;
                 Program.Local.Key=secret;
-                Program.Register(view.Startup.IsChecked==true);
+                Program.Register(view.Mode);
                 installed=true;
                 window.Close();
             } catch (Exception error) {

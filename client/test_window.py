@@ -11,6 +11,7 @@ from PySide6.QtWidgets import QSystemTrayIcon
 
 import launcher_update as update
 import native_window
+import main
 from main import tray_activation
 
 
@@ -47,6 +48,27 @@ class IconTests(unittest.TestCase):
 
 
 class ActivationTests(unittest.TestCase):
+    def test_startup_and_manual_window_activation(self):
+        for arg,visible in (("--startup",False),("--startup-window",True),("",True)):
+            for has_session in (False,True):
+                with self.subTest(arg=arg,has_session=has_session), patch.object(main.sys,"argv",["neirocomm"]+([arg] if arg else [])), \
+                     patch.multiple(main,QApplication=Mock(),icon=Mock(),QLockFile=Mock(),Vault=Mock(),
+                                    Runtime=Mock(),QTimer=Mock(),QMenu=Mock(),QSystemTrayIcon=Mock(),
+                                    upgrade_installed=Mock(return_value=True),request_focus=Mock()):
+                    runtime=main.Runtime.return_value
+                    runtime.host.clients.has_session=has_session
+                    main.main()
+                    main.Runtime.assert_called_once()
+                    main.QSystemTrayIcon.return_value.show.assert_called_once()
+                    if visible:
+                        main.QTimer.singleShot.assert_called_once_with(0,runtime.open)
+                    else:
+                        main.QTimer.singleShot.assert_not_called()
+                        runtime.open.assert_not_called()
+                    main.QLockFile.return_value.tryLock.return_value=False
+                    main.main()
+                    self.assertEqual(main.request_focus.called,not arg)
+
     def test_tray_clicks_but_not_context_menu(self):
         action = Mock()
         reasons = QSystemTrayIcon.ActivationReason
